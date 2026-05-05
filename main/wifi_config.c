@@ -618,7 +618,7 @@ esp_err_t wifi_post_handler(httpd_req_t *req)
 esp_err_t minecraft_post_handler(httpd_req_t *req)
 {
     char buf[512];
-    char server_ip[60] = {0};
+    char server_ip[20] = {0};
     char server_port[8] = {0};
     int ret, remaining = req->content_len;
 
