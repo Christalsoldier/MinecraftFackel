@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minecraft Fackel</title>
+  <style>
+    :root {
+      --bg-top: #12343b;
+      --bg-bottom: #2d545e;
+      --panel: #f4f1de;
+      --text: #1f2a30;
+      --accent: #d66853;
+      --accent-strong: #b14f3d;
+      --muted: #6a7b80;
+      --shadow: rgba(10, 28, 32, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255, 214, 153, 0.3), transparent 30%),
+        linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
+    }
+
+    .card {
+      width: min(100%, 560px);
+      background: var(--panel);
+      border-radius: 22px;
+      padding: 32px;
+      box-shadow: 0 18px 44px var(--shadow);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      line-height: 1;
+    }
+
+    p {
+      margin: 0 0 16px;
+      color: var(--muted);
+    }
+
+    .banner {
+      display: inline-block;
+      margin-bottom: 18px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(214, 104, 83, 0.16);
+      color: var(--accent-strong);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+    }
+
+    form {
+      display: grid;
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid rgba(18, 52, 59, 0.18);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font: inherit;
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    input:focus {
+      outline: 2px solid rgba(214, 104, 83, 0.32);
+      border-color: var(--accent);
+    }
+
+    button {
+      margin-top: 8px;
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font: inherit;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      cursor: pointer;
+    }
+
+    .hint {
+      margin-top: 18px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .status {
+      display: none;
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+
+    .status[data-state="pending"] {
+      display: block;
+      background: rgba(18, 52, 59, 0.08);
+      color: var(--text);
+    }
+
+    .status[data-state="success"] {
+      display: block;
+      background: rgba(70, 122, 89, 0.16);
+      color: #264734;
+    }
+
+    .status[data-state="error"] {
+      display: block;
+      background: rgba(214, 104, 83, 0.14);
+      color: #7b3024;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="eyebrow">Hotspot Ansicht</div>
+    <h1>Minecraft Fackel</h1>
+
+    <form action="/wifi" method="post" id="config-form">
+      <label>
+        WiFi SSID
+        <input type="text" name="ssid" placeholder="Netzwerkname" required>
+      </label>
+
+      <label>
+        WiFi Passwort
+        <input type="password" name="pass" placeholder="Netzwerkpasswort" required>
+      </label>
+
+      <button type="submit" id="submit-button">WLAN prüfen und speichern</button>
+    </form>
+
+    <div class="status" id="status-box" aria-live="polite"></div>
+
+    <p class="hint">Wenn das Gerät bereits im Heimnetz hängt, wird dort automatisch eine andere Startseite ausgeliefert.</p>
+  </main>
+
+  <script>
+    const form = document.getElementById('config-form');
+    const statusBox = document.getElementById('status-box');
+    const submitButton = document.getElementById('submit-button');
+
+    function setStatus(state, message) {
+      statusBox.dataset.state = state;
+      statusBox.textContent = message;
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      submitButton.disabled = true;
+      setStatus('pending', 'WLAN-Daten werden geprueft. Das kann einige Sekunden dauern.');
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+          },
+          body: new URLSearchParams(new FormData(form)).toString()
+        });
+
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.message || 'Die Anfrage konnte nicht verarbeitet werden.');
+        }
+
+        if (result.success) {
+          setStatus('success', result.message || 'WLAN verbunden. Das Gerät startet neu.');
+          submitButton.disabled = true;
+        } else {
+          setStatus('error', result.message || 'WLAN-Verbindung fehlgeschlagen.');
+          submitButton.disabled = false;
+        }
+      } catch (error) {
+        setStatus('error', error.message || 'Unerwarteter Fehler bei der WLAN-Prüfung.');
+        submitButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

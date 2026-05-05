@@ -1,0 +1,23 @@
+{
+  "C_Cpp.intelliSenseEngine": "default",
+  "idf.espIdfPathWin": "d:\\esp\\v5.5.3\\esp-idf",
+  "idf.pythonInstallPath": "d:\\esp\\tools\\tools\\idf-python\\3.11.2\\python.exe",
+  "idf.openOcdConfigs": [
+    "board/esp32c3-builtin.cfg"
+  ],
+  "idf.portWin": "COM3",
+  "idf.toolsPathWin": "d:\\esp\\tools",
+  "idf.customExtraVars": {
+    "IDF_TARGET": "esp32c3",
+    "OPENOCD_USB_ADAPTER_LOCATION": "1-8"
+  },
+  "clangd.path": "d:\\esp\\tools\\tools\\esp-clang\\esp-19.1.2_20250312\\esp-clang\\bin\\clangd.exe",
+  "clangd.arguments": [
+    "--background-index",
+    "--query-driver=**",
+    "--compile-commands-dir=d:\\Versionskontrolle\\MinecraftFackel\\build"
+  ],
+  "idf.flashType": "JTAG",
+  "idf.port": "/dev/ttyS7",
+  "idf.currentSetup": "d:\\esp\\v5.5.3\\esp-idf"
+}
